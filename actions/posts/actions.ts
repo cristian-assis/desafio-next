@@ -1,48 +1,43 @@
-"use server"
+"use server";
 
-import prisma from "@/lib/db";
+import { db } from "@/lib/db";
 
 const itemsPerPage = 6;
 export async function fetchPosts(currentPage: number){
     const offset = (currentPage - 1) * itemsPerPage
 
-    const posts = await prisma.post.findMany({
-        orderBy:{
-            name:"asc"
-        },
-        take:itemsPerPage,
-        skip: offset
-    })
-    const count = await prisma.post.count()
+    const posts = await db.orm.public.Post
+        .orderBy((post) => post.name.asc())
+        .limit(itemsPerPage)
+        .offset(offset)
+        .all();
+    const { total: count } = await db.orm.public.Post.aggregate((aggregate) => ({
+        total: aggregate.count(),
+    }));
 
     const totalPages = Math.ceil(count / itemsPerPage)
 
     return {posts, totalPages}
 }
 export async function fetchPostById(id:number | undefined) {
-    const post = await prisma.post.findUnique({
-        where:{id},
-        select: {
-            id:true,
-            name:true,
-            price:true,
-            content:true,
-        }
-    })
-    return post;
+    if (id === undefined) {
+        throw new Error("Post ID is required");
+    }
+
+    return db.orm.public.Post.whereUnique({ id }).first();
 }
 const itemsAdminPerPage = 4;
 export async function fetchAdminPosts(currentPage: number){
     const offset = (currentPage - 1) * itemsAdminPerPage
 
-    const posts = await prisma.post.findMany({
-        orderBy:{
-            id:"asc"
-        },
-        take:itemsAdminPerPage,
-        skip: offset
-    })
-    const count = await prisma.post.count()
+    const posts = await db.orm.public.Post
+        .orderBy((post) => post.id.asc())
+        .limit(itemsAdminPerPage)
+        .offset(offset)
+        .all();
+    const { total: count } = await db.orm.public.Post.aggregate((aggregate) => ({
+        total: aggregate.count(),
+    }));
 
     const totalPages = Math.ceil(count / itemsAdminPerPage)
 
@@ -50,14 +45,8 @@ export async function fetchAdminPosts(currentPage: number){
 }
 
 export async function getBestProducts(){
-    const posts= await prisma.post.findMany({
-        select: {
-            id: true,
-            name: true,
-            price: true,
-            content: true,
-        },
-        take: 6
-    })
-    return posts;
+    return db.orm.public.Post
+        .select("id", "name", "price", "content")
+        .limit(6)
+        .all();
 }

@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Navbar from "@/components/Home/Navbar";
 import Link from 'next/link'
+
 export default function Page() {
     return(
       <div className="h-screen bg-[#352630]">

@@ -1,6 +1,6 @@
 import Link from 'next/link'
 import Image from "next/image";
-import { BestProducts } from '@/types/Home/home';
+import type { Livro as BestProducts } from '@/types/data';
 
 type BestProductsCardProps = {
     post: BestProducts

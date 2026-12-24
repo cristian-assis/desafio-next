@@ -1,25 +1,21 @@
-import prisma from "@/lib/db"
-
+import { db } from "@/lib/db";
 
 const itemsPerPage = 6;
 
 export async function fetchFilteredPosts(query: string, currentPage: number){
     const offset = (currentPage - 1) * itemsPerPage
-    const posts = await prisma.post.findMany({
-        where:{
-            OR: [{name: {contains: query, mode: "insensitive"}}]
-        },
-        orderBy:{
-            name: "asc"
-        },
-        take: itemsPerPage,
-        skip: offset
-    });
-    const count = await prisma.post.count({
-        where:{
-            OR: [{name: {contains: query, mode: "insensitive"}}]
-        }
-    });
+    const pattern = `%${query.replace(/[\\%_]/g, "\\$&")}%`;
+    const filteredPosts = db.orm.public.Post.with((posts) =>
+        query !== "" && posts.where((post) => post.name.ilike(pattern))
+    );
+    const posts = await filteredPosts
+        .orderBy((post) => post.name.asc())
+        .limit(itemsPerPage)
+        .offset(offset)
+        .all();
+    const { total: count } = await filteredPosts.aggregate((aggregate) => ({
+        total: aggregate.count(),
+    }));
 
     const totalPages =  Math.ceil(count / itemsPerPage)
 

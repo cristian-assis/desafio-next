@@ -7,12 +7,10 @@ export default function RootLayout({
     children: React.ReactNode;
   }>) {
     return (
-      <html lang="pt">
-        <body className= "">
-          <Navbar />
-          {children}
-          <Footer />
-        </body>
-      </html>
+      <>
+        <Navbar />
+        {children}
+        <Footer />
+      </>
     );
   }

@@ -15,7 +15,7 @@ export default function Navbar() {
         className="hidden md:block">
         <Image
         className="hidden md:block"
-        src="/images/logo.png"
+        src="/images/profile.png"
         alt="logo"
         width={99}
         height={102}/>
@@ -47,7 +47,7 @@ export default function Navbar() {
           lg:text-xl xl:text-2xl 2xl:text-2xl 3xl:text-3xl md:p-3 items-center rounded-xl ">Catálogo</Link>
           <Image
             className="md:hidden"
-            src="/images/logo.png"
+            src="/images/profile.png"
             alt="logo"
             width={60}
             height={73} />
